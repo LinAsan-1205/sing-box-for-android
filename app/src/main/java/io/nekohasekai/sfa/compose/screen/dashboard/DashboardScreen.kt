@@ -35,6 +35,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.minkproxy.custom.ui.MinkProxyDashboardCard
+import com.minkproxy.custom.ui.MinkProxyViewModel
 import io.nekohasekai.sfa.R
 import io.nekohasekai.sfa.compose.component.RemoteControlMenuItems
 import io.nekohasekai.sfa.compose.component.rememberRemoteServers
@@ -55,6 +57,10 @@ fun DashboardScreen(
     showStatusBar: Boolean = false,
     onOpenNewProfile: (NewProfileArgs) -> Unit = {},
     viewModel: DashboardViewModel = viewModel(),
+    minkProxyViewModel: MinkProxyViewModel? = null,
+    onOpenMinkProxyBind: () -> Unit = {},
+    onOpenMinkProxyDevices: () -> Unit = {},
+    onOpenPerAppProxy: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val remoteServer by RemoteControlManager.remoteServer.collectAsState()
@@ -181,6 +187,18 @@ fun DashboardScreen(
                     cardOrder = uiState.cardOrder,
                     visibleCards = actuallyVisibleCards,
                 )
+
+            if (!isRemote && minkProxyViewModel != null) {
+                item(key = "minkproxy_dashboard_card") {
+                    MinkProxyDashboardCard(
+                        viewModel = minkProxyViewModel,
+                        serviceStatus = serviceStatus,
+                        onOpenBind = onOpenMinkProxyBind,
+                        onOpenDevices = onOpenMinkProxyDevices,
+                        onOpenPerAppProxy = onOpenPerAppProxy,
+                    )
+                }
+            }
 
             items(cardRenderItems) { renderItem ->
                 if (renderItem.isRow && renderItem.cards.size >= 2) {

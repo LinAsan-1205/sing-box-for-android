@@ -7,7 +7,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.minkproxy.custom.ui.MinkProxyBindScreen
+import com.minkproxy.custom.ui.MinkProxyDevicesScreen
+import com.minkproxy.custom.ui.MinkProxyRoutes
+import com.minkproxy.custom.ui.MinkProxyViewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
@@ -109,6 +114,10 @@ fun NavHost(
     openVPNStatusViewModel: OpenVPNStatusViewModel? = null,
     modifier: Modifier = Modifier,
 ) {
+    val appContext = LocalContext.current.applicationContext
+    val minkProxyViewModel: MinkProxyViewModel = viewModel(
+        factory = MinkProxyViewModel.Factory(appContext),
+    )
     androidx.navigation.compose.NavHost(
         navController = navController,
         startDestination = Screen.Dashboard.route,
@@ -122,6 +131,10 @@ fun NavHost(
                     showStatusBar = showStatusBar,
                     onOpenNewProfile = onOpenNewProfile,
                     viewModel = dashboardViewModel,
+                    minkProxyViewModel = minkProxyViewModel,
+                    onOpenMinkProxyBind = { navController.navigate(MinkProxyRoutes.BIND) },
+                    onOpenMinkProxyDevices = { navController.navigate(MinkProxyRoutes.DEVICES) },
+                    onOpenPerAppProxy = { navController.navigate(MinkProxyRoutes.PER_APP_PROXY) },
                 )
             } else {
                 DashboardScreen(
@@ -129,8 +142,38 @@ fun NavHost(
                     showStartFab = showStartFab,
                     showStatusBar = showStatusBar,
                     onOpenNewProfile = onOpenNewProfile,
+                    minkProxyViewModel = minkProxyViewModel,
+                    onOpenMinkProxyBind = { navController.navigate(MinkProxyRoutes.BIND) },
+                    onOpenMinkProxyDevices = { navController.navigate(MinkProxyRoutes.DEVICES) },
+                    onOpenPerAppProxy = { navController.navigate(MinkProxyRoutes.PER_APP_PROXY) },
                 )
             }
+        }
+
+        composable(
+            route = MinkProxyRoutes.BIND,
+            enterTransition = slideInFromRight,
+            exitTransition = slideOutToLeft,
+            popEnterTransition = slideInFromLeft,
+            popExitTransition = slideOutToRight,
+        ) {
+            MinkProxyBindScreen(
+                viewModel = minkProxyViewModel,
+                onBack = { navController.navigateUp() },
+            )
+        }
+
+        composable(
+            route = MinkProxyRoutes.DEVICES,
+            enterTransition = slideInFromRight,
+            exitTransition = slideOutToLeft,
+            popEnterTransition = slideInFromLeft,
+            popExitTransition = slideOutToRight,
+        ) {
+            MinkProxyDevicesScreen(
+                viewModel = minkProxyViewModel,
+                onBack = { navController.navigateUp() },
+            )
         }
 
         composable(Screen.Log.route) {

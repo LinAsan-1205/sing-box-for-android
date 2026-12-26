@@ -9,6 +9,7 @@ build/
 .externalNativeBuild
 .cxx
 local.properties
+/minkproxy.properties
 /app/libs/
 /service-account-credentials.json
 /CLAUDE.md

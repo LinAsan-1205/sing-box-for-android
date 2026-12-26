@@ -53,6 +53,22 @@ fun getVersionProps(propName: String): String {
     return ""
 }
 
+fun getMinkProxyProp(propName: String, defaultValue: String = ""): String {
+    val propsFile = rootProject.file("minkproxy.properties")
+    if (propsFile.exists()) {
+        val props = Properties()
+        FileInputStream(propsFile).use { props.load(it) }
+        val value = props.getProperty(propName)?.trim()
+        if (!value.isNullOrEmpty()) {
+            return value
+        }
+    }
+    return defaultValue
+}
+
+fun quoteBuildConfig(raw: String): String =
+    "\"" + raw.replace("\\", "\\\\").replace("\"", "\\\"") + "\""
+
 android {
     namespace = "io.nekohasekai.sfa"
     compileSdk = 37
@@ -68,12 +84,18 @@ android {
     }
 
     defaultConfig {
-        applicationId = "io.nekohasekai.sfa"
+        applicationId = getMinkProxyProp("minkproxy.applicationId", "io.nekohasekai.sfa")
         minSdk = 24
         targetSdk = 37
         versionCode = getVersionProps("VERSION_CODE").toInt()
         versionName = getVersionProps("VERSION_NAME")
         base.archivesName.set("SFA-${versionName}")
+        manifestPlaceholders["appName"] = getMinkProxyProp("minkproxy.appName", "@string/app_name")
+        buildConfigField("String", "MINKPROXY_DEFAULT_SERVER_URL", quoteBuildConfig(getMinkProxyProp("minkproxy.defaultServerUrl")))
+        buildConfigField("String", "MINKPROXY_FALLBACK_SERVER_URLS", quoteBuildConfig(getMinkProxyProp("minkproxy.fallbackServerUrls")))
+        buildConfigField("String", "MINKPROXY_UPDATE_APP_KEY", quoteBuildConfig(getMinkProxyProp("minkproxy.updateAppKey", "proxy-android")))
+        buildConfigField("String", "MINKPROXY_UPDATE_CHANNEL", quoteBuildConfig(getMinkProxyProp("minkproxy.updateChannel", "stable")))
+        buildConfigField("String", "MINKPROXY_UPDATE_TOKEN", quoteBuildConfig(getMinkProxyProp("minkproxy.updateToken")))
     }
 
     signingConfigs {
@@ -211,6 +233,7 @@ dependencies {
     val materialVersion21 = "1.13.0"
 
     // Common dependencies (no API level difference)
+    implementation(project(":minkproxy-core"))
     implementation("androidx.constraintlayout:constraintlayout:2.2.2")
     implementation("com.google.zxing:core:3.5.4")
     implementation("androidx.coordinatorlayout:coordinatorlayout:1.3.0")

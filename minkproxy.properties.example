@@ -1,0 +1,22 @@
+# Brandable MinkProxy Android build properties template.
+# Copy to `minkproxy.properties` (git-ignored) and customize for your private distribution.
+# Never commit production secrets, keystore passwords, or private update tokens!
+
+# Custom Android package ID (defaults to upstream `io.nekohasekai.sfa` if unset)
+minkproxy.applicationId=com.minkproxy.android
+
+# Branded launcher / app display name (overrides @string/app_name when set)
+minkproxy.appName=MinkProxy
+
+# Default Control-Plane base URL pre-filled in the Bind/Onboarding screen
+minkproxy.defaultServerUrl=https://proxy.example.com
+
+# Optional comma-separated CDN / backup Control-Plane base URLs for anti-block failover
+minkproxy.fallbackServerUrls=
+
+# minkAdmin updater application key & release channel (`/api/updates/v1/<appKey>/check`)
+minkproxy.updateAppKey=proxy-android
+minkproxy.updateChannel=stable
+
+# Optional private updater token (`X-Update-Token`) for token-gated APK downloads
+minkproxy.updateToken=
